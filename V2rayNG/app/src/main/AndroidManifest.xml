@@ -41,9 +41,19 @@
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 
+    <!-- Only this app (same signing key) may toggle the VPN through the
+         widget/Tasker receivers. Without this, any installed app could
+         broadcast the widget-click / FIRE_SETTING actions and switch the
+         VPN off, sending traffic outside the tunnel. -->
+    <permission
+        android:name="${applicationId}.permission.CONTROL_VPN"
+        android:protectionLevel="signature" />
+    <uses-permission android:name="${applicationId}.permission.CONTROL_VPN" />
+
+
     <application
         android:name=".AngApplication"
-        android:allowBackup="true"
+        android:allowBackup="false"
         android:banner="@mipmap/ic_banner"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
@@ -288,6 +298,7 @@
         <receiver
             android:name=".receiver.WidgetProvider"
             android:exported="true"
+            android:permission="${applicationId}.permission.CONTROL_VPN"
             android:process=":daemon">
             <meta-data
                 android:name="android.appwidget.provider"
@@ -337,6 +348,7 @@
         <receiver
             android:name=".receiver.TaskerReceiver"
             android:exported="true"
+            android:permission="${applicationId}.permission.CONTROL_VPN"
             android:process=":daemon"
             tools:ignore="ExportedReceiver">
             <intent-filter>

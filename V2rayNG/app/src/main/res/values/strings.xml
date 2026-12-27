@@ -433,6 +433,10 @@
     <string name="session_remaining">%1$s left</string>
     <string name="session_premium_cta">💎 Premium = unlimited</string>
 
+    <string name="import_confirm_title">Import config?</string>
+    <string name="import_confirm_message">An external link or app wants to add a VPN config or subscription from %1$s. Only continue if you trust this source — imported servers can carry your traffic.</string>
+    <string name="import_confirm_action">Import</string>
+    <string name="import_confirm_unknown_source">an unknown source</string>
     <string name="import_subscription_success">Subscription imported successfully</string>
     <string name="import_subscription_failure">Import subscription failed</string>
     <string name="title_fragment_settings">Fragment Settings</string>
