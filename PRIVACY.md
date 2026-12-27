@@ -11,7 +11,7 @@
 ### ۱. اطلاعاتی که جمع نمی‌کنیم
 
 - ❌ حساب کاربری، نام، ایمیل یا شماره تلفن — درفش **ثبت‌نام ندارد**.
-- ❌ محتوای ترافیک اینترنت شما — تونل VPN **کاملاً روی دستگاه خودتان** پردازش می‌شود (هسته Xray محلی است)؛ ما هیچ سرور واسطی برای ترافیک شما نداریم.
+- ❌ محتوای ترافیک اینترنت شما — هستهٔ VPN (Xray) روی دستگاه خودتان اجرا می‌شود و تیم درفش سروری برای ترافیک شما اداره نمی‌کند؛ اما اگر از کانفیگ‌های رایگان پیش‌فرض استفاده کنید، ترافیک شما از سرورهای شخص ثالث عبور می‌کند (بخش ۳ را ببینید).
 - ❌ لاگ سایت‌های بازدیدشده، تاریخچه مرور یا موقعیت دقیق.
 
 ### ۲. اطلاعاتی که روی دستگاه شما می‌ماند
@@ -21,7 +21,7 @@
 
 ### ۳. اشتراک کانفیگ رایگان
 
-دررفش به‌صورت پیش‌فرض، فهرست کانفیگ‌های عمومی و رایگان (میزبان گیت‌هاب، مخزن عمومی `0xRadikal/Free-v2ray-Configs`) را دانلود می‌کند. این درخواست‌ها **هیچ داده شخصی** به آن سرور نمی‌فرستند؛ فقط یک درخواست HTTP معمول برای دریافت فایل متنی است. می‌توانید این اشتراک را در تنظیمات حذف یا تغییر دهید.
+درفش به‌صورت پیش‌فرض، فهرست کانفیگ‌های عمومی و رایگان را از منابع عمومی شخص ثالث (از جمله مخزن‌های عمومی گیت‌هاب) دانلود می‌کند و برای اتصال، سریع‌ترین سرور در دسترس از میان آن‌ها را انتخاب می‌کند. نکتهٔ مهم: این سرورهای رایگان را **اشخاص ثالث ناشناس اداره می‌کنند، نه تیم درفش**. وقتی به یکی از آن‌ها وصل می‌شوید، اپراتور آن سرور می‌تواند فرادادهٔ ترافیک شما را ببیند (نشانی IP شما، زمان و حجم اتصال و مقصدهای اتصال)، هرچند محتوای رمزنگاری‌شدهٔ ترافیک (مثل HTTPS) برای او خوانا نیست. خود درخواست دانلود فهرست، دادهٔ شخصی نمی‌فرستد. اگر نمی‌خواهید ترافیکتان از سرورهای شخص ثالث بگذرد، اشتراک رایگان را در تنظیمات حذف کنید و فقط از کانفیگ‌هایی استفاده کنید که خودتان اضافه کرده‌اید یا به ارائه‌دهنده‌اش اعتماد دارید.
 
 ### ۴. تبلیغات (Google AdMob و Tapsell)
 
@@ -74,7 +74,7 @@ The **Derafsh** app (`com.derafsh.vpn`, plus its F-Droid flavor `com.derafsh.vpn
 ### 1. What we do NOT collect
 
 - ❌ No account, name, email, or phone number — Derafsh has **no sign-up**.
-- ❌ No internet traffic content — the VPN tunnel is processed **entirely on your device** (the Xray core runs locally); we operate no intermediary servers for your traffic.
+- ❌ No internet traffic content — the VPN core (Xray) runs on your device and the Derafsh team operates no servers for your traffic; however, if you use the default free configs, your traffic passes through third-party servers (see section 3).
 - ❌ No browsing history, visited-site logs, or precise location.
 
 ### 2. What stays on your device
@@ -84,7 +84,7 @@ The **Derafsh** app (`com.derafsh.vpn`, plus its F-Droid flavor `com.derafsh.vpn
 
 ### 3. Free config subscription
 
-By default, Derafsh downloads a public, community-maintained list of free configs (hosted on GitHub in the public `0xRadikal/Free-v2ray-Configs` repository). These requests send **no personal data** — they are plain HTTP GETs for a text file. You can remove or replace this subscription in settings at any time.
+By default, Derafsh downloads public, community-maintained lists of free configs from third-party public sources (including public GitHub repositories) and connects to the fastest available server among them. Important: these free servers are **operated by unknown third parties, not by the Derafsh team**. When you connect through one, its operator can see your traffic metadata (your IP address, connection timing and volume, and connection destinations), although encrypted content such as HTTPS remains unreadable to them. The list download itself sends no personal data. If you do not want your traffic to pass through third-party servers, remove the free subscription in settings and use only configs you added yourself or whose provider you trust.
 
 ### 4. Advertising (Google AdMob & Tapsell)
 

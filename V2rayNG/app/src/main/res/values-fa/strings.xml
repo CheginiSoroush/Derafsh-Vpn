@@ -433,6 +433,10 @@
     <string name="session_remaining">%1$s باقی مونده</string>
     <string name="session_premium_cta">💎 پرمیوم = بی‌نهایت</string>
 
+    <string name="import_confirm_title">وارد کردن کانفیگ؟</string>
+    <string name="import_confirm_message">یک لینک یا برنامهٔ خارجی می‌خواهد کانفیگ یا اشتراک VPN از %1$s اضافه کند. فقط اگر به این منبع اعتماد دارید ادامه دهید — سرورهای واردشده می‌توانند ترافیک شما را حمل کنند.</string>
+    <string name="import_confirm_action">وارد کن</string>
+    <string name="import_confirm_unknown_source">منبعی ناشناس</string>
     <string name="import_subscription_success">اشتراک با موفقیت وارد شد</string>
     <string name="import_subscription_failure">وارد کردن اشتراک ناموفق بود</string>
     <string name="title_fragment_settings">تنظیمات قطعه‌بندی بسته‌ها (Fragment)</string>
