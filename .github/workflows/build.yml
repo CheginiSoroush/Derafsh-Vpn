@@ -80,6 +80,42 @@ jobs:
         fileName: 'libv2ray.aar'
         out-file-path: V2rayNG/app/libs/
 
+    # The shipped native core must be exactly the reviewed one: whatever core
+    # the submodule points at, the downloaded AAR bytes must match the SHA-256
+    # recorded in the human-reviewed core-lock.json (updated only by the
+    # core-updater PRs). Fails the build on any drift — no unverified AAR
+    # can reach a release.
+    - name: Verify libv2ray AAR against core-lock.json
+      run: |
+        python3 - <<'EOF'
+        import hashlib, json, os, subprocess, sys
+
+        lock = json.load(open("core-lock.json"))
+        expected_tag = lock["core_tag"]
+        expected_commit = lock["core_commit"]
+        expected_sha = lock["libv2ray_aar_sha256"]
+
+        current_tag = os.environ["CURRENT_TAG"]
+        if current_tag != expected_tag:
+            sys.exit(f"core-lock.json mismatch: lock pins {expected_tag} but the "
+                     f"submodule reports {current_tag}. Update core-lock.json in a "
+                     f"reviewed core-update PR.")
+
+        commit = subprocess.run(["git", "ls-tree", "HEAD", "AndroidLibXrayLite"],
+                                check=True, capture_output=True, text=True
+                                ).stdout.split()[2]
+        if commit != expected_commit:
+            sys.exit(f"core-lock.json mismatch: lock pins {expected_commit} but the "
+                     f"submodule points at {commit}.")
+
+        digest = hashlib.sha256(open("V2rayNG/app/libs/libv2ray.aar", "rb").read()).hexdigest()
+        if digest != expected_sha:
+            sys.exit(f"libv2ray.aar checksum mismatch: expected {expected_sha}, "
+                     f"got {digest}. The downloaded core does not match the "
+                     f"reviewed core-lock.json.")
+        print(f"libv2ray.aar verified against core-lock.json: {current_tag} / {digest[:16]}...")
+        EOF
+
     - name: Setup Java
       uses: actions/setup-java@v6.1.0
       with:
