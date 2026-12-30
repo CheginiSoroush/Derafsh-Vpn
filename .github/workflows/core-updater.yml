@@ -16,6 +16,7 @@ on:
 
 permissions:
   contents: write
+  pull-requests: write
 
 concurrency:
   group: core-updater
@@ -25,15 +26,17 @@ jobs:
   update-core:
     runs-on: ubuntu-latest
     steps:
+      # Default GITHUB_TOKEN (installation token) is sufficient here: it can
+      # read the public AndroidLibXrayLite API, push the core/update-* branch
+      # (contents: write) and open the PR (pull-requests: write). No PAT is
+      # needed anymore — the broken/rotting DERAFSH_TOKEN dependency is gone.
       - name: Checkout
         uses: actions/checkout@v7
-        with:
-          token: ${{ secrets.DERAFSH_TOKEN }}
 
       - name: Resolve latest core release
         id: latest
         env:
-          GH_TOKEN: ${{ secrets.DERAFSH_TOKEN }}
+          GH_TOKEN: ${{ github.token }}
         run: |
           python3 - <<'EOF'
           import json, os, urllib.request
@@ -127,7 +130,7 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
         with:
-          token: ${{ secrets.DERAFSH_TOKEN }}
+          token: ${{ secrets.GITHUB_TOKEN }}
           branch: core/update-${{ env.CORE_TAG }}
           title: "core: update Xray core to ${{ env.CORE_TAG }}; bump ${{ env.NEW_VERSION }}"
           body: |
