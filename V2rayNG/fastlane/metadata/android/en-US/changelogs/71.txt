@@ -1,0 +1,3 @@
+Security: deep links and shared text now need your confirmation before importing a config; only Derafsh itself can switch the VPN on or off (external apps like Tasker can no longer toggle it); your configs are excluded from device backups.
+VPN core updated to Xray 26.12.22 — better speed and anti-DPI.
+Improved Iran routing: domestic sites go direct with Iranian DNS.
