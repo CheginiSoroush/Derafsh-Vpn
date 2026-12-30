@@ -99,7 +99,7 @@ jobs:
       - name: Verify latest release APK signature
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-          EXPECTED_CERT_SHA256: FF8635B8E04424DC5DF5CC1F53D946B799E0FABDB084B80ACE836E448B00C889
+          EXPECTED_CERT_SHA256: 2642E7F0EE52AD5F179D756D5F58CDF7DF5B08577301BD13C8D05382FD79F531
         run: |
           set -euo pipefail
           API="https://api.github.com/repos/${{ github.repository }}"
