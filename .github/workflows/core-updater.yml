@@ -2,9 +2,12 @@ name: Core Auto-Update
 
 # Keeps the Xray core (libv2ray.aar) always fresh:
 # daily check of 2dust/AndroidLibXrayLite releases → if newer than the pinned
-# submodule commit, bump the submodule pointer + app version, commit & push —
-# which triggers the "Build Derafsh APK" workflow and publishes a new release
-# that the in-app auto-updater delivers to users automatically.
+# submodule commit, bump the submodule pointer + app version + the pinned
+# libv2ray.aar SHA-256 in core-lock.json, then OPEN A PULL REQUEST for human
+# review. Merging it triggers the "Build Derafsh APK" workflow, which verifies
+# the downloaded AAR against core-lock.json before building and publishes a
+# release that the in-app auto-updater delivers to users automatically.
+# No automated path pushes to main: every core change gets human review.
 
 on:
   schedule:
@@ -50,9 +53,15 @@ jobs:
           sha, typ = obj["sha"], obj["type"]
           if typ == "tag":  # annotated tag → resolve to commit
               sha = api(f"https://api.github.com/repos/2dust/AndroidLibXrayLite/git/tags/{sha}")["object"]["sha"]
+          # Pin the exact libv2ray.aar bytes: CI later verifies the downloaded
+          # AAR against this SHA-256, so a swapped asset fails the build.
+          aar = next((a for a in rel.get("assets", []) if a["name"] == "libv2ray.aar"), None)
+          if aar is None or not (aar.get("digest") or "").startswith("sha256:"):
+              raise SystemExit(f"libv2ray.aar asset or its sha256 digest missing from release {tag} - refusing to open an unverified core PR")
+          aar_sha256 = aar["digest"].split(":", 1)[1]
           with open(os.environ["GITHUB_ENV"], "a") as env:
-              env.write(f"CORE_TAG={tag}\nCORE_SHA={sha}\n")
-          print(f"Latest core: {tag} @ {sha}")
+              env.write(f"CORE_TAG={tag}\nCORE_SHA={sha}\nAAR_SHA256={aar_sha256}\n")
+          print(f"Latest core: {tag} @ {sha} (libv2ray.aar sha256: {aar_sha256})")
           EOF
 
       - name: Check if core is up to date
@@ -75,7 +84,7 @@ jobs:
         if: steps.check.outputs.changed == 'true'
         run: |
           python3 - <<'EOF'
-          import os, re
+          import json, os, re
 
           gradle = "V2rayNG/app/build.gradle.kts"
           src = open(gradle).read()
@@ -95,16 +104,46 @@ jobs:
           open(f"V2rayNG/fastlane/metadata/android/en-US/changelogs/{code}.txt", "w").write(en)
           open(f"V2rayNG/fastlane/metadata/android/fa-IR/changelogs/{code}.txt", "w").write(fa)
 
+          # core-lock.json is the reviewed source of truth for CI: build.yml
+          # verifies the downloaded libv2ray.aar SHA-256 and the submodule
+          # pointer against this file before building any APK.
+          lock = {
+              "core_tag": tag,
+              "core_commit": os.environ["CORE_SHA"],
+              "libv2ray_aar_sha256": os.environ["AAR_SHA256"],
+          }
+          open("core-lock.json", "w").write(json.dumps(lock, indent=2) + "\n")
+
           with open(os.environ["GITHUB_ENV"], "a") as env:
               env.write(f"NEW_VERSION={new_name}\nNEW_CODE={code}\n")
-          print(f"Bumped to {new_name} (code {code})")
+          print(f"Bumped to {new_name} (code {code}); core-lock.json -> {tag} / {os.environ['AAR_SHA256'][:16]}...")
           EOF
 
-      - name: Commit & push
+      - name: Open core-update PR (no direct push to main)
+        # Replaces the old "Commit & push HEAD:main" step: an automated core
+        # bump now lands only through a human-reviewed pull request. Merging
+        # it triggers the build workflow, which re-verifies the AAR checksum
+        # from core-lock.json before publishing.
         if: steps.check.outputs.changed == 'true'
-        run: |
-          git config user.name "derafsh-bot"
-          git config user.email "bot@derafsh.local"
-          git add AndroidLibXrayLite V2rayNG/app/build.gradle.kts V2rayNG/fastlane/metadata
-          git commit -m "core: update Xray core to ${CORE_TAG}; bump ${NEW_VERSION} (code ${NEW_CODE})"
-          git push https://x-access-token:${{ secrets.DERAFSH_TOKEN }}@github.com/${{ github.repository }}.git HEAD:main
+        uses: peter-evans/create-pull-request@e5b5aa8e18f676760a46ca8f5678522165749f77 # v8.1.5
+        with:
+          token: ${{ secrets.DERAFSH_TOKEN }}
+          branch: core/update-${{ env.CORE_TAG }}
+          title: "core: update Xray core to ${{ env.CORE_TAG }}; bump ${{ env.NEW_VERSION }}"
+          body: |
+            Automated Xray core bump to ${{ env.CORE_TAG }} (${{ env.CORE_SHA }}).
+
+            - `core-lock.json` pins the reviewed `libv2ray.aar` SHA-256:
+              `${{ env.AAR_SHA256 }}`
+            - CI verifies the downloaded AAR, the submodule pointer and the
+              release tag against `core-lock.json`; the build fails on any
+              mismatch.
+
+            Review the upstream release notes and CI before merging — merging
+            publishes a release that the in-app updater delivers to users.
+          commit-message: "core: update Xray core to ${{ env.CORE_TAG }}; bump ${{ env.NEW_VERSION }} (code ${{ env.NEW_CODE }})"
+          add-paths: |
+            AndroidLibXrayLite
+            V2rayNG/app/build.gradle.kts
+            V2rayNG/fastlane/metadata
+            core-lock.json
