@@ -46,6 +46,7 @@ class LicenseViewModelTest {
     @Test
     fun `code input is capped at the maximum length`() {
         val long = "A".repeat(100)
-        assertEquals(24, LicenseViewModel.filterCode(long).length)
+        // 27 since 5911c48 "accept 4-group codes": DRF + 4 groups of 5 chars + separators
+        assertEquals(27, LicenseViewModel.filterCode(long).length)
     }
 }
