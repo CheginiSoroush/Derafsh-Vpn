@@ -1,5 +1,5 @@
 {
-  "core_tag": "v26.12.22",
-  "core_commit": "00e805b705cbdb1bd935450e62bdf56558241e3c",
-  "libv2ray_aar_sha256": "6dd2e2a0d7a07713790b96109020667594db920153c5a0e924a7dbfa166330e0"
+  "core_tag": "v26.12.31",
+  "core_commit": "3cb2f5d29ed0d70e55749a41c2e5b4eedf4e8a75",
+  "libv2ray_aar_sha256": "bb419960ebfc29fb876b533d8e2f232cb5b85c087bfe52fd22a4a5f57d45f99e"
 }
